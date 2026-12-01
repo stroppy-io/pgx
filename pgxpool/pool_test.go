@@ -941,7 +941,9 @@ func TestPoolCopyFrom(t *testing.T) {
 	}
 
 	assert.NoError(t, rows.Err())
-	assert.Equal(t, inputRows, outputRows)
+	// Conformity: compared as a set. The select has no ORDER BY, so SQL leaves
+	// the row order to the server; upstream compares it with the input order.
+	assert.ElementsMatch(t, inputRows, outputRows)
 }
 
 func TestConnReleaseClosesConnInFailedTransaction(t *testing.T) {
