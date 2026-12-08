@@ -1289,7 +1289,8 @@ func TestConnExecContextCanceled(t *testing.T) {
 	for multiResult.NextResult() {
 	}
 	err = multiResult.Close()
-	assert.True(t, pgconn.Timeout(err), "err: %v", err) // conformity: name the error, not only false
+	t.Logf("err: %v", err) // Conformity: a log line names the error without feeding the failure's own text
+	assert.True(t, pgconn.Timeout(err))
 	assert.ErrorIs(t, err, context.DeadlineExceeded)
 	assert.True(t, pgConn.IsClosed())
 	select {
@@ -1451,7 +1452,8 @@ func TestConnExecParamsCanceled(t *testing.T) {
 	assert.Equal(t, 0, rowCount)
 	commandTag, err := result.Close()
 	assert.Equal(t, pgconn.CommandTag{}, commandTag)
-	assert.True(t, pgconn.Timeout(err), "err: %v", err) // conformity: name the error, not only false
+	t.Logf("err: %v", err) // Conformity: a log line names the error without feeding the failure's own text
+	assert.True(t, pgconn.Timeout(err))
 	assert.ErrorIs(t, err, context.DeadlineExceeded)
 
 	assert.True(t, pgConn.IsClosed())
@@ -1671,7 +1673,8 @@ func TestConnExecPreparedCanceled(t *testing.T) {
 	assert.Equal(t, 0, rowCount)
 	commandTag, err := result.Close()
 	assert.Equal(t, pgconn.CommandTag{}, commandTag)
-	assert.True(t, pgconn.Timeout(err), "err: %v", err) // conformity: name the error, not only false
+	t.Logf("err: %v", err) // Conformity: a log line names the error without feeding the failure's own text
+	assert.True(t, pgconn.Timeout(err))
 	assert.True(t, pgConn.IsClosed())
 	select {
 	case <-pgConn.CleanupDone():
@@ -3113,11 +3116,13 @@ func TestConnCancelRequest(t *testing.T) {
 	}
 	err = multiResult.Close()
 
-	// conformity: CancelRequest's answer is read before the assertions, so a
-	// failure names what Close and CancelRequest each answered, not a type.
+	// Conformity: CancelRequest's answer is read before the assertions and both
+	// answers are logged, so a failure says what each returned, not a type.
 	cancelErr := <-errChan
-	require.IsType(t, &pgconn.PgError{}, err, "Close answered %v; CancelRequest answered %v", err, cancelErr)
-	require.Equal(t, "57014", err.(*pgconn.PgError).Code, "Close answered %v; CancelRequest answered %v", err, cancelErr)
+	t.Logf("Close answered %v; CancelRequest answered %v", err, cancelErr)
+
+	require.IsType(t, &pgconn.PgError{}, err)
+	require.Equal(t, "57014", err.(*pgconn.PgError).Code)
 
 	require.NoError(t, cancelErr)
 
@@ -3170,7 +3175,8 @@ func testConnContextCanceledCancelsRunningQueryOnServer(t *testing.T, connString
 	for multiResult.NextResult() {
 	}
 	err = multiResult.Close()
-	assert.True(t, pgconn.Timeout(err), "err: %v", err) // conformity: name the error, not only false
+	t.Logf("err: %v", err) // Conformity: a log line names the error without feeding the failure's own text
+	assert.True(t, pgconn.Timeout(err))
 	assert.True(t, pgConn.IsClosed())
 	select {
 	case <-pgConn.CleanupDone():
